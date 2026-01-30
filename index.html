@@ -1,0 +1,1346 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPURESUIT – Result Portal (Demo)</title>
+
+<style>
+/* ================= THEME VARIABLES ================= */
+:root{
+  --bg-main:#05060f;
+  --card-bg:rgba(255,255,255,0.08);
+  --text-main:#ffffff;
+  --text-muted:#cfd3ff;
+  --accent1:#00ffe1;
+  --accent2:#7f5cff;
+  --success:#3dffb2;
+}
+
+body.light{
+  --bg-main:#f2f5ff;
+  --card-bg:rgba(255,255,255,0.9);
+  --text-main:#05060f;
+  --text-muted:#555;
+  --accent1:#4facfe;
+  --accent2:#00c6ff;
+  --success:#1dbf73;
+}
+
+/* ================= RESET ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* ================= BACKGROUND ================= */
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 20% 20%, var(--accent2), transparent 40%),
+    radial-gradient(circle at 80% 30%, var(--accent1), transparent 40%),
+    radial-gradient(circle at 50% 80%, #1f7aff, transparent 45%),
+    var(--bg-main);
+  background-size:200% 200%;
+  animation: aurora 12s ease infinite;
+  color:var(--text-main);
+  transition:.4s;
+}
+
+@keyframes aurora{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* ================= HEADER ================= */
+header{
+  padding:14px;
+  text-align:center;
+  font-size:22px;
+  font-weight:600;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+}
+
+/* ================= TOGGLE ================= */
+.toggle{
+  position:absolute;
+  right:15px;
+  top:15px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+/* ================= CONTAINER ================= */
+.container{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:10px;
+}
+
+/* ================= CARD ================= */
+.card,#resultPage{
+  width:100%;
+  max-width:420px;
+  background:var(--card-bg);
+  backdrop-filter: blur(18px);
+  border-radius:22px;
+  padding:28px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+  animation: fadeUp .6s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.logo{
+  font-size:48px;
+  text-align:center;
+}
+
+h1,h2{
+  text-align:center;
+  margin-top:8px;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:14px;
+  color:var(--text-muted);
+  margin-bottom:18px;
+}
+
+/* ================= INPUT ================= */
+.field{margin-bottom:14px;}
+label{font-size:13px;color:var(--text-muted);}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  background:rgba(255,255,255,0.15);
+  color:var(--text-main);
+}
+
+.password-box{
+  display:flex;
+  align-items:center;
+  background:rgba(255,255,255,0.15);
+  border-radius:12px;
+}
+
+.password-box input{background:none;flex:1;}
+.password-box span{padding:10px;cursor:pointer;}
+
+/* ================= CAPTCHA ================= */
+.captcha-row{
+  display:flex;
+  gap:10px;
+  margin-top:8px;
+}
+
+.captcha-box{
+  flex:1;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  color:#000;
+  text-align:center;
+  padding:10px;
+  font-weight:700;
+  border-radius:10px;
+  letter-spacing:3px;
+}
+
+.refresh{
+  background:rgba(255,255,255,0.2);
+  border:none;
+  border-radius:10px;
+  padding:0 14px;
+  cursor:pointer;
+}
+
+/* ================= BUTTON ================= */
+.main-btn{
+  width:100%;
+  padding:15px;
+  margin-top:14px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+}
+
+/* ================= RESULT PAGE ================= */
+#resultPage{display:none;}
+
+.score{
+  margin:14px 0;
+}
+
+.bar{
+  height:10px;
+  background:rgba(255,255,255,0.2);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  border-radius:10px;
+  animation: fillBar 2s forwards;
+}
+
+@keyframes fillBar{
+  to{width:85%;}
+}
+
+.pass{color:var(--success);font-weight:bold;}
+
+/* ================= PRIVACY ================= */
+.privacy{
+  max-width:420px;
+  margin:18px auto;
+  background:var(--card-bg);
+  padding:14px;
+  border-radius:14px;
+  font-size:14px;
+}
+
+/* ================= FOOTER ================= */
+footer{
+  margin-top:30px;
+  text-align:center;
+  color:var(--text-muted);
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  🎓 IPURESUIT
+  <div class="toggle" onclick="toggleTheme()">🌙</div>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginPage">
+  <div class="logo">🎓</div>
+  <h1>IPURESUIT</h1>
+  <p class="subtitle">Enter your credentials to view result</p>
+
+  <div class="field">
+    <label>Enrollment Number</label>
+    <input id="enroll">
+  </div>
+
+  <div class="field">
+    <label>Password</label>
+    <div class="password-box">
+      <input type="password" id="password">
+      <span onclick="togglePassword()">👁</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Captcha</label>
+    <input id="captchaInput">
+    <div class="captcha-row">
+      <div class="captcha-box" id="captchaText"></div>
+      <button class="refresh" onclick="generateCaptcha()">⟳</button>
+    </div>
+  </div>
+
+  <button class="main-btn" onclick="login()">View Result</button>
+</div>
+
+<!-- RESULT -->
+<div id="resultPage">
+  <h2>Result Analysis</h2>
+  <p id="student"></p>
+
+  <div class="score">
+    <p>Overall Performance</p>
+    <div class="bar"><div class="fill"></div></div>
+  </div>
+
+  <p class="pass">STATUS: PASS</p>
+  <button class="main-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="privacy">
+  🔒 Demo Project • No credentials stored
+</div>
+
+</div>
+
+<footer>
+  Made with ❤️ by Agastya Dubey<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPURESUIT – Result Portal (Demo)</title>
+
+<style>
+/* ================= THEME VARIABLES ================= */
+:root{
+  --bg-main:#05060f;
+  --card-bg:rgba(255,255,255,0.08);
+  --text-main:#ffffff;
+  --text-muted:#cfd3ff;
+  --accent1:#00ffe1;
+  --accent2:#7f5cff;
+  --success:#3dffb2;
+}
+
+body.light{
+  --bg-main:#f2f5ff;
+  --card-bg:rgba(255,255,255,0.9);
+  --text-main:#05060f;
+  --text-muted:#555;
+  --accent1:#4facfe;
+  --accent2:#00c6ff;
+  --success:#1dbf73;
+}
+
+/* ================= RESET ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* ================= BACKGROUND ================= */
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 20% 20%, var(--accent2), transparent 40%),
+    radial-gradient(circle at 80% 30%, var(--accent1), transparent 40%),
+    radial-gradient(circle at 50% 80%, #1f7aff, transparent 45%),
+    var(--bg-main);
+  background-size:200% 200%;
+  animation: aurora 12s ease infinite;
+  color:var(--text-main);
+  transition:.4s;
+}
+
+@keyframes aurora{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* ================= HEADER ================= */
+header{
+  padding:14px;
+  text-align:center;
+  font-size:22px;
+  font-weight:600;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+}
+
+/* ================= TOGGLE ================= */
+.toggle{
+  position:absolute;
+  right:15px;
+  top:15px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+/* ================= CONTAINER ================= */
+.container{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:10px;
+}
+
+/* ================= CARD ================= */
+.card,#resultPage{
+  width:100%;
+  max-width:420px;
+  background:var(--card-bg);
+  backdrop-filter: blur(18px);
+  border-radius:22px;
+  padding:28px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+  animation: fadeUp .6s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.logo{
+  font-size:48px;
+  text-align:center;
+}
+
+h1,h2{
+  text-align:center;
+  margin-top:8px;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:14px;
+  color:var(--text-muted);
+  margin-bottom:18px;
+}
+
+/* ================= INPUT ================= */
+.field{margin-bottom:14px;}
+label{font-size:13px;color:var(--text-muted);}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  background:rgba(255,255,255,0.15);
+  color:var(--text-main);
+}
+
+.password-box{
+  display:flex;
+  align-items:center;
+  background:rgba(255,255,255,0.15);
+  border-radius:12px;
+}
+
+.password-box input{background:none;flex:1;}
+.password-box span{padding:10px;cursor:pointer;}
+
+/* ================= CAPTCHA ================= */
+.captcha-row{
+  display:flex;
+  gap:10px;
+  margin-top:8px;
+}
+
+.captcha-box{
+  flex:1;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  color:#000;
+  text-align:center;
+  padding:10px;
+  font-weight:700;
+  border-radius:10px;
+  letter-spacing:3px;
+}
+
+.refresh{
+  background:rgba(255,255,255,0.2);
+  border:none;
+  border-radius:10px;
+  padding:0 14px;
+  cursor:pointer;
+}
+
+/* ================= BUTTON ================= */
+.main-btn{
+  width:100%;
+  padding:15px;
+  margin-top:14px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+}
+
+/* ================= RESULT PAGE ================= */
+#resultPage{display:none;}
+
+.score{
+  margin:14px 0;
+}
+
+.bar{
+  height:10px;
+  background:rgba(255,255,255,0.2);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  border-radius:10px;
+  animation: fillBar 2s forwards;
+}
+
+@keyframes fillBar{
+  to{width:85%;}
+}
+
+.pass{color:var(--success);font-weight:bold;}
+
+/* ================= PRIVACY ================= */
+.privacy{
+  max-width:420px;
+  margin:18px auto;
+  background:var(--card-bg);
+  padding:14px;
+  border-radius:14px;
+  font-size:14px;
+}
+
+/* ================= FOOTER ================= */
+footer{
+  margin-top:30px;
+  text-align:center;
+  color:var(--text-muted);
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  🎓 IPURESUIT
+  <div class="toggle" onclick="toggleTheme()">🌙</div>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginPage">
+  <div class="logo">🎓</div>
+  <h1>IPURESUIT</h1>
+  <p class="subtitle">Enter your credentials to view result</p>
+
+  <div class="field">
+    <label>Enrollment Number</label>
+    <input id="enroll">
+  </div>
+
+  <div class="field">
+    <label>Password</label>
+    <div class="password-box">
+      <input type="password" id="password">
+      <span onclick="togglePassword()">👁</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Captcha</label>
+    <input id="captchaInput">
+    <div class="captcha-row">
+      <div class="captcha-box" id="captchaText"></div>
+      <button class="refresh" onclick="generateCaptcha()">⟳</button>
+    </div>
+  </div>
+
+  <button class="main-btn" onclick="login()">View Result</button>
+</div>
+
+<!-- RESULT -->
+<div id="resultPage">
+  <h2>Result Analysis</h2>
+  <p id="student"></p>
+
+  <div class="score">
+    <p>Overall Performance</p>
+    <div class="bar"><div class="fill"></div></div>
+  </div>
+
+  <p class="pass">STATUS: PASS</p>
+  <button class="main-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="privacy">
+  🔒 Demo Project • No credentials stored
+</div>
+
+</div>
+
+<footer>
+  Made with ❤️ by Aadi Garg <br>
+  © 2026 IPURESUIT
+</footer>
+
+<script>
+/* CAPTCHA */
+let captcha="";
+function generateCaptcha(){
+  captcha="";
+  const c="ABCDEFGH123456789";
+  for(let i=0;i<6;i++) captcha+=c[Math.floor(Math.random()*c.length)];
+  document.getElementById("captchaText").innerText=captcha;
+}
+generateCaptcha();
+
+/* LOGIN */
+function login(){
+  if(document.getElementById("captchaInput").value!==captcha){
+    alert("Invalid Captcha");
+    generateCaptcha();
+    return;
+  }
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("resultPage").style.display="block";
+  document.getElementById("student").innerText="Enrollment: "+enroll.value;
+}
+
+/* LOGOUT */
+function logout(){
+  location.reload();
+}
+
+/* PASSWORD */
+function togglePassword(){
+  password.type=password.type==="password"?"text":"password";
+}
+
+/* THEME */
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPURESUIT – Result Portal (Demo)</title>
+
+<style>
+/* ================= THEME VARIABLES ================= */
+:root{
+  --bg-main:#05060f;
+  --card-bg:rgba(255,255,255,0.08);
+  --text-main:#ffffff;
+  --text-muted:#cfd3ff;
+  --accent1:#00ffe1;
+  --accent2:#7f5cff;
+  --success:#3dffb2;
+}
+
+body.light{
+  --bg-main:#f2f5ff;
+  --card-bg:rgba(255,255,255,0.9);
+  --text-main:#05060f;
+  --text-muted:#555;
+  --accent1:#4facfe;
+  --accent2:#00c6ff;
+  --success:#1dbf73;
+}
+
+/* ================= RESET ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* ================= BACKGROUND ================= */
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 20% 20%, var(--accent2), transparent 40%),
+    radial-gradient(circle at 80% 30%, var(--accent1), transparent 40%),
+    radial-gradient(circle at 50% 80%, #1f7aff, transparent 45%),
+    var(--bg-main);
+  background-size:200% 200%;
+  animation: aurora 12s ease infinite;
+  color:var(--text-main);
+  transition:.4s;
+}
+
+@keyframes aurora{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* ================= HEADER ================= */
+header{
+  padding:14px;
+  text-align:center;
+  font-size:22px;
+  font-weight:600;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+}
+
+/* ================= TOGGLE ================= */
+.toggle{
+  position:absolute;
+  right:15px;
+  top:15px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+/* ================= CONTAINER ================= */
+.container{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:10px;
+}
+
+/* ================= CARD ================= */
+.card,#resultPage{
+  width:100%;
+  max-width:420px;
+  background:var(--card-bg);
+  backdrop-filter: blur(18px);
+  border-radius:22px;
+  padding:28px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+  animation: fadeUp .6s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.logo{
+  font-size:48px;
+  text-align:center;
+}
+
+h1,h2{
+  text-align:center;
+  margin-top:8px;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:14px;
+  color:var(--text-muted);
+  margin-bottom:18px;
+}
+
+/* ================= INPUT ================= */
+.field{margin-bottom:14px;}
+label{font-size:13px;color:var(--text-muted);}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  background:rgba(255,255,255,0.15);
+  color:var(--text-main);
+}
+
+.password-box{
+  display:flex;
+  align-items:center;
+  background:rgba(255,255,255,0.15);
+  border-radius:12px;
+}
+
+.password-box input{background:none;flex:1;}
+.password-box span{padding:10px;cursor:pointer;}
+
+/* ================= CAPTCHA ================= */
+.captcha-row{
+  display:flex;
+  gap:10px;
+  margin-top:8px;
+}
+
+.captcha-box{
+  flex:1;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  color:#000;
+  text-align:center;
+  padding:10px;
+  font-weight:700;
+  border-radius:10px;
+  letter-spacing:3px;
+}
+
+.refresh{
+  background:rgba(255,255,255,0.2);
+  border:none;
+  border-radius:10px;
+  padding:0 14px;
+  cursor:pointer;
+}
+
+/* ================= BUTTON ================= */
+.main-btn{
+  width:100%;
+  padding:15px;
+  margin-top:14px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+}
+
+/* ================= RESULT PAGE ================= */
+#resultPage{display:none;}
+
+.score{
+  margin:14px 0;
+}
+
+.bar{
+  height:10px;
+  background:rgba(255,255,255,0.2);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  border-radius:10px;
+  animation: fillBar 2s forwards;
+}
+
+@keyframes fillBar{
+  to{width:85%;}
+}
+
+.pass{color:var(--success);font-weight:bold;}
+
+/* ================= PRIVACY ================= */
+.privacy{
+  max-width:420px;
+  margin:18px auto;
+  background:var(--card-bg);
+  padding:14px;
+  border-radius:14px;
+  font-size:14px;
+}
+
+/* ================= FOOTER ================= */
+footer{
+  margin-top:30px;
+  text-align:center;
+  color:var(--text-muted);
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  🎓 IPURESUIT
+  <div class="toggle" onclick="toggleTheme()">🌙</div>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginPage">
+  <div class="logo">🎓</div>
+  <h1>IPURESUIT</h1>
+  <p class="subtitle">Enter your credentials to view result</p>
+
+  <div class="field">
+    <label>Enrollment Number</label>
+    <input id="enroll">
+  </div>
+
+  <div class="field">
+    <label>Password</label>
+    <div class="password-box">
+      <input type="password" id="password">
+      <span onclick="togglePassword()">👁</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Captcha</label>
+    <input id="captchaInput">
+    <div class="captcha-row">
+      <div class="captcha-box" id="captchaText"></div>
+      <button class="refresh" onclick="generateCaptcha()">⟳</button>
+    </div>
+  </div>
+
+  <button class="main-btn" onclick="login()">View Result</button>
+</div>
+
+<!-- RESULT -->
+<div id="resultPage">
+  <h2>Result Analysis</h2>
+  <p id="student"></p>
+
+  <div class="score">
+    <p>Overall Performance</p>
+    <div class="bar"><div class="fill"></div></div>
+  </div>
+
+  <p class="pass">STATUS: PASS</p>
+  <button class="main-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="privacy">
+  🔒 Demo Project • No credentials stored
+</div>
+
+</div>
+
+<footer>
+  Made with ❤️ by Aadi Garg <br>
+  © 2026 IPURESUIT
+</footer>
+
+<script>
+/* CAPTCHA */
+let captcha="";
+function generateCaptcha(){
+  captcha="";
+  const c="ABCDEFGH123456789";
+  for(let i=0;i<6;i++) captcha+=c[Math.floor(Math.random()*c.length)];
+  document.getElementById("captchaText").innerText=captcha;
+}
+generateCaptcha();
+
+/* LOGIN */
+function login(){
+  if(document.getElementById("captchaInput").value!==captcha){
+    alert("Invalid Captcha");
+    generateCaptcha();
+    return;
+  }
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("resultPage").style.display="block";
+  document.getElementById("student").innerText="Enrollment: "+enroll.value;
+}
+
+/* LOGOUT */
+function logout(){
+  location.reload();
+}
+
+/* PASSWORD */
+function togglePassword(){
+  password.type=password.type==="password"?"text":"password";
+}
+
+/* THEME */
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPURESUIT – Result Portal (Demo)</title>
+
+<style>
+/* ================= THEME VARIABLES ================= */
+:root{
+  --bg-main:#05060f;
+  --card-bg:rgba(255,255,255,0.08);
+  --text-main:#ffffff;
+  --text-muted:#cfd3ff;
+  --accent1:#00ffe1;
+  --accent2:#7f5cff;
+  --success:#3dffb2;
+}
+
+body.light{
+  --bg-main:#f2f5ff;
+  --card-bg:rgba(255,255,255,0.9);
+  --text-main:#05060f;
+  --text-muted:#555;
+  --accent1:#4facfe;
+  --accent2:#00c6ff;
+  --success:#1dbf73;
+}
+
+/* ================= RESET ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* ================= BACKGROUND ================= */
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 20% 20%, var(--accent2), transparent 40%),
+    radial-gradient(circle at 80% 30%, var(--accent1), transparent 40%),
+    radial-gradient(circle at 50% 80%, #1f7aff, transparent 45%),
+    var(--bg-main);
+  background-size:200% 200%;
+  animation: aurora 12s ease infinite;
+  color:var(--text-main);
+  transition:.4s;
+}
+
+@keyframes aurora{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* ================= HEADER ================= */
+header{
+  padding:14px;
+  text-align:center;
+  font-size:22px;
+  font-weight:600;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+}
+
+/* ================= TOGGLE ================= */
+.toggle{
+  position:absolute;
+  right:15px;
+  top:15px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+/* ================= CONTAINER ================= */
+.container{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:10px;
+}
+
+/* ================= CARD ================= */
+.card,#resultPage{
+  width:100%;
+  max-width:420px;
+  background:var(--card-bg);
+  backdrop-filter: blur(18px);
+  border-radius:22px;
+  padding:28px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+  animation: fadeUp .6s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.logo{
+  font-size:48px;
+  text-align:center;
+}
+
+h1,h2{
+  text-align:center;
+  margin-top:8px;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:14px;
+  color:var(--text-muted);
+  margin-bottom:18px;
+}
+
+/* ================= INPUT ================= */
+.field{margin-bottom:14px;}
+label{font-size:13px;color:var(--text-muted);}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  background:rgba(255,255,255,0.15);
+  color:var(--text-main);
+}
+
+.password-box{
+  display:flex;
+  align-items:center;
+  background:rgba(255,255,255,0.15);
+  border-radius:12px;
+}
+
+.password-box input{background:none;flex:1;}
+.password-box span{padding:10px;cursor:pointer;}
+
+/* ================= CAPTCHA ================= */
+.captcha-row{
+  display:flex;
+  gap:10px;
+  margin-top:8px;
+}
+
+.captcha-box{
+  flex:1;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  color:#000;
+  text-align:center;
+  padding:10px;
+  font-weight:700;
+  border-radius:10px;
+  letter-spacing:3px;
+}
+
+.refresh{
+  background:rgba(255,255,255,0.2);
+  border:none;
+  border-radius:10px;
+  padding:0 14px;
+  cursor:pointer;
+}
+
+/* ================= BUTTON ================= */
+.main-btn{
+  width:100%;
+  padding:15px;
+  margin-top:14px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+}
+
+/* ================= RESULT PAGE ================= */
+#resultPage{display:none;}
+
+.score{
+  margin:14px 0;
+}
+
+.bar{
+  height:10px;
+  background:rgba(255,255,255,0.2);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  border-radius:10px;
+  animation: fillBar 2s forwards;
+}
+
+@keyframes fillBar{
+  to{width:85%;}
+}
+
+.pass{color:var(--success);font-weight:bold;}
+
+/* ================= PRIVACY ================= */
+.privacy{
+  max-width:420px;
+  margin:18px auto;
+  background:var(--card-bg);
+  padding:14px;
+  border-radius:14px;
+  font-size:14px;
+}
+
+/* ================= FOOTER ================= */
+footer{
+  margin-top:30px;
+  text-align:center;
+  color:var(--text-muted);
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  🎓 IPURESUIT
+  <div class="toggle" onclick="toggleTheme()">🌙</div>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginPage">
+  <div class="logo">🎓</div>
+  <h1>IPURESUIT</h1>
+  <p class="subtitle">Enter your credentials to view result</p>
+
+  <div class="field">
+    <label>Enrollment Number</label>
+    <input id="enroll">
+  </div>
+
+  <div class="field">
+    <label>Password</label>
+    <div class="password-box">
+      <input type="password" id="password">
+      <span onclick="togglePassword()">👁</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Captcha</label>
+    <input id="captchaInput">
+    <div class="captcha-row">
+      <div class="captcha-box" id="captchaText"></div>
+      <button class="refresh" onclick="generateCaptcha()">⟳</button>
+    </div>
+  </div>
+
+  <button class="main-btn" onclick="login()">View Result</button>
+</div>
+
+<!-- RESULT -->
+<div id="resultPage">
+  <h2>Result Analysis</h2>
+  <p id="student"></p>
+
+  <div class="score">
+    <p>Overall Performance</p>
+    <div class="bar"><div class="fill"></div></div>
+  </div>
+
+  <p class="pass">STATUS: PASS</p>
+  <button class="main-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="privacy">
+  🔒 Demo Project • No credentials stored
+</div>
+
+</div>
+
+<footer>
+  Made with ❤️ by Aadi Garg <br>
+  © 2026 IPURESUIT
+</footer>
+
+<script>
+/* CAPTCHA */
+let captcha="";
+function generateCaptcha(){
+  captcha="";
+  const c="ABCDEFGH123456789";
+  for(let i=0;i<6;i++) captcha+=c[Math.floor(Math.random()*c.length)];
+  document.getElementById("captchaText").innerText=captcha;
+}
+generateCaptcha();
+
+/* LOGIN */
+function login(){
+  if(document.getElementById("captchaInput").value!==captcha){
+    alert("Invalid Captcha");
+    generateCaptcha();
+    return;
+  }
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("resultPage").style.display="block";
+  document.getElementById("student").innerText="Enrollment: "+enroll.value;
+}
+
+/* LOGOUT */
+function logout(){
+  location.reload();
+}
+
+/* PASSWORD */
+function togglePassword(){
+  password.type=password.type==="password"?"text":"password";
+}
+
+/* THEME */
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
+</script>
+
+</body>
+</html> <br>
+  © 2026 IPURESUIT
+</footer>
+
+<script>
+/* CAPTCHA */
+let captcha="";
+function generateCaptcha(){
+  captcha="";
+  const c="ABCDEFGH123456789";
+  for(let i=0;i<6;i++) captcha+=c[Math.floor(Math.random()*c.length)];
+  document.getElementById("captchaText").innerText=captcha;
+}
+generateCaptcha();
+
+/* LOGIN */
+function login(){
+  if(document.getElementById("captchaInput").value!==captcha){
+    alert("Invalid Captcha");
+    generateCaptcha();
+    return;
+  }
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("resultPage").style.display="block";
+  document.getElementById("student").innerText="Enrollment: "+enroll.value;
+}
+
+/* LOGOUT */
+function logout(){
+  location.reload();
+}
+
+/* PASSWORD */
+function togglePassword(){
+  password.type=password.type==="password"?"text":"password";
+}
+
+/* THEME */
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
+</script>
+
+</body>
+</html>
